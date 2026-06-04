@@ -118,15 +118,14 @@ const ProductCard = ({ product }) => {
               </span>
             )}
           </div>
-          
+
           <button
             onClick={handleAddToCart}
             disabled={product.stock === 0}
-            className={`flex items-center justify-center w-10 h-10 rounded-full transition-colors ${
-              product.stock === 0 
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+            className={`flex items-center justify-center w-10 h-10 rounded-full transition-colors ${product.stock === 0
+                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                 : 'bg-green-100 text-green-600 hover:bg-green-600 hover:text-white'
-            }`}
+              }`}
           >
             <ShoppingBag className="w-5 h-5" />
           </button>

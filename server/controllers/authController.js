@@ -78,7 +78,7 @@ const verifyOTP = asyncHandler(async (req, res) => {
   await user.save();
 
   // Generate tokens immediately upon verification
-  const { accessToken } = generateTokens(res, user._id);
+  const { accessToken: token } = generateTokens(res, user._id);
 
   res.status(200).json({
     message: 'Email verified successfully',
@@ -86,7 +86,7 @@ const verifyOTP = asyncHandler(async (req, res) => {
     name: user.name,
     email: user.email,
     role: user.role,
-    accessToken,
+    token,
   });
 });
 
@@ -104,14 +104,14 @@ const loginUser = asyncHandler(async (req, res) => {
   }
 
   if (await user.matchPassword(password)) {
-    const { accessToken } = generateTokens(res, user._id);
+    const { accessToken: token } = generateTokens(res, user._id);
 
     res.json({
       _id: user._id,
       name: user.name,
       email: user.email,
       role: user.role,
-      accessToken,
+      token,
     });
   } else {
     res.status(401);
@@ -140,14 +140,14 @@ const googleLogin = asyncHandler(async (req, res) => {
     await user.save();
   }
 
-  const { accessToken } = generateTokens(res, user._id);
+  const { accessToken: token } = generateTokens(res, user._id);
 
   res.json({
     _id: user._id,
     name: user.name,
     email: user.email,
     role: user.role,
-    accessToken,
+    token,
   });
 });
 
@@ -176,8 +176,8 @@ const refreshToken = asyncHandler(async (req, res) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
-    const { accessToken } = generateTokens(res, decoded.userId);
-    res.json({ accessToken });
+    const { accessToken: newToken } = generateTokens(res, decoded.id);
+    res.json({ token: newToken });
   } catch (error) {
     res.status(401);
     throw new Error('Not authorized, invalid refresh token');

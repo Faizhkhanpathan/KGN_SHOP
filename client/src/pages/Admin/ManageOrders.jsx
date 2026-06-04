@@ -1,12 +1,16 @@
 // client/src/pages/Admin/ManageOrders.jsx
 import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { useGetAllOrdersQuery, useUpdateOrderStatusMutation, useDeliverOrderMutation } from '../../redux/api/ordersApi';
 import { formatPrice } from '../../utils/formatPrice';
 import toast from 'react-hot-toast';
 import { Eye, CheckCircle } from 'lucide-react';
 
 const ManageOrders = () => {
-  const { data: orders, isLoading, refetch } = useGetAllOrdersQuery();
+  const { userInfo } = useSelector(state => state.auth);
+  const { data: orders, isLoading, refetch } = useGetAllOrdersQuery(undefined, {
+    skip: !userInfo?.token || userInfo?.role !== 'admin',
+  });
   const [updateStatus, { isLoading: isUpdating }] = useUpdateOrderStatusMutation();
   const [deliverOrder, { isLoading: isDelivering }] = useDeliverOrderMutation();
 

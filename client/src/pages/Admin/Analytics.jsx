@@ -1,12 +1,16 @@
 // client/src/pages/Admin/Analytics.jsx
 import React from 'react';
+import { useSelector } from 'react-redux';
 import { useGetAnalyticsQuery } from '../../redux/api/usersApi';
 import { formatPrice } from '../../utils/formatPrice';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
 import { TrendingUp, Users, ShoppingBag, Package } from 'lucide-react';
 
 const Analytics = () => {
-  const { data, isLoading } = useGetAnalyticsQuery();
+  const { userInfo } = useSelector((state) => state.auth);
+  const { data, isLoading } = useGetAnalyticsQuery(undefined, {
+    skip: !userInfo?.token || userInfo?.role !== 'admin',
+  });
 
   if (isLoading) return <div className="p-6">Loading analytics...</div>;
 

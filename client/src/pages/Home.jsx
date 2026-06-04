@@ -1,13 +1,16 @@
 // client/src/pages/Home.jsx
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Truck, ShieldCheck, Headphones, ThumbsUp, ChevronRight } from 'lucide-react';
 import { useGetProductsQuery } from '../redux/api/productsApi';
 import ProductCard from '../components/ProductCard';
 import SkeletonCard from '../components/SkeletonCard';
-import { motion, useScroll, useTransform } from "framer-motion"
-import { useRef } from "react"
-
+import { motion, useScroll, useTransform } from "framer-motion";
+import RotatingText from '../components/RotatingText';
+import TextType from "../components/TextType/TextType.jsx";
+import ProductShowcaseGrid from "../components/ProductShowcaseGrid";
+import MagicBento from "../components/MagicBento";
+import SplitText from "../components/SplitText.jsx";
 const Home = () => {
   const { data, isLoading } = useGetProductsQuery({ pageNumber: 1, keyword: '' });
   const products = data?.products || [];
@@ -20,27 +23,95 @@ const Home = () => {
     { name: 'Motors', icon: '⚙️', path: '/products?category=motors' },
     { name: 'Accessories', icon: '🔧', path: '/products?category=accessories' },
   ];
+
   const items = [
-    { id: 1, label: "Tractor", image: "/machinery1.jpg" },
+    { id: 1, label: "Tractor", image: "/machinery1.avif" },
     { id: 2, label: "Harvester", image: "/machinery2.jpg" },
     { id: 3, label: "Plough Machine", image: "/machinery3.jpg" },
-    { id: 4, label: "Sprayer", image: "/machinery4.jpg" },
+    { id: 4, label: "Sprayer", image: "/machinery4.webp" },
     { id: 5, label: "Seeder", image: "/machinery5.jpg" },
     { id: 6, label: "Rotavator", image: "/machinery6.jpg" },
-  ]
+    { id: 3, label: "Plough Machine", image: "/machinery3.jpg" },
+    { id: 4, label: "Sprayer", image: "/machinery4.webp" },
+    { id: 5, label: "Seeder", image: "/machinery5.jpg" },
+    { id: 6, label: "Rotavator", image: "/machinery6.jpg" },
+    { id: 1, label: "Tractor", image: "/machinery1.avif" },
+    { id: 2, label: "Harvester", image: "/machinery2.jpg" },
+    { id: 3, label: "Plough Machine", image: "/machinery3.jpg" },
+    { id: 4, label: "Sprayer", image: "/machinery4.webp" },
+    { id: 5, label: "Seeder", image: "/machinery5.jpg" },
+    { id: 6, label: "Rotavator", image: "/machinery6.jpg" },
+    { id: 3, label: "Plough Machine", image: "/machinery3.jpg" },
+    { id: 4, label: "Sprayer", image: "/machinery4.webp" },
+    { id: 5, label: "Seeder", image: "/machinery5.jpg" },
+    { id: 6, label: "Rotavator", image: "/machinery6.jpg" },
+  ];
 
-  const containerRef = useRef(null)
+  const containerRef = useRef(null);
+  const bentoRef = useRef(null);
 
+  const ITEM_WIDTH = 300;
+  const GAP = 20;
+
+  // total scroll distance for horizontal animation
+  const totalDistance = items.length * (ITEM_WIDTH + GAP);
+
+  // main scroll progress (for horizontal grid)
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
-  })
+  });
 
-  const ITEM_WIDTH = 300
-  const GAP = 20
+  // separate scroll (for bento vertical effect)
+  const { scrollYProgress: bentoScroll } = useScroll({
+    target: bentoRef,
+    offset: ["start start", "end start"],
+  });
 
-  const totalDistance = items.length * (ITEM_WIDTH + GAP)
-  const x = useTransform(scrollYProgress, [0, 1], [0, -totalDistance])
+  // horizontal scroll animation
+  const x = useTransform(scrollYProgress, [0, 1], [0, -totalDistance]);
+
+  // vertical floating animation (for MagicBento)
+  const y = useTransform(bentoScroll, [0, 1], [80, -80]);
+
+  // gallery images
+  const galleryImages = [
+    "/gallery/tractor1.jpg",
+    "/gallery/tractor2.jpg",
+    "/gallery/tractor3.webp",
+    "/gallery/tractor4.webp",
+    "/gallery/tractor5.jpg",
+    "/gallery/tractor6.webp",
+    "/gallery/tractor7.webp",
+    "/gallery/tractor8.webp",
+    "/gallery/tractor9.webp",
+    "/gallery/tractor10.webp",
+  ];
+  const containerVariants = {
+    hidden: {},
+    show: {
+      transition: {
+        staggerChildren: 0.12,
+      },
+    },
+  }
+
+  const itemVariants = {
+    hidden: {
+      opacity: 0,
+      y: 80,
+      scale: 0.9,
+    },
+    show: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut",
+      },
+    },
+  }
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -56,20 +127,39 @@ const Home = () => {
           </svg>
         </div>
 
-
         {/* Featured Products */}
         <section className="py-16 bg-gray-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-end mb-8">
               <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">Our Products</h2>
-                <p className="text-gray-600">Top quality equipment for your farming needs</p>
+                <h2 className="text-3xl font-bold text-gray-900 mb-2">
+                  <RotatingText
+                    texts={['Our Products', 'Fresh Picks', 'Top Quality', 'Best Deals']}
+                    mainClassName="inline-flex px-2 sm:px-2 md:px-3 bg-transparent text-gray-900 overflow-hidden py-0.5 sm:py-1 md:py-2 rounded-lg"
+                    staggerFrom="last"
+                    initial={{ y: "100%" }}
+                    animate={{ y: 0 }}
+                    exit={{ y: "-120%" }}
+                    staggerDuration={0.025}
+                    splitLevelClassName="overflow-hidden pb-0.5 sm:pb-1 md:pb-1"
+                    transition={{ type: "spring", damping: 30, stiffness: 400 }}
+                    rotationInterval={2000}
+                    splitBy="characters"
+                    auto
+                    loop
+                  />
+                </h2>
+                <p className="text-gray-600">
+                  Top quality equipment for your farming needs
+                </p>
               </div>
-              <Link to="/products" className="text-green-600 font-medium hover:text-green-700 flex items-center gap-1">
+              <Link
+                to="/products"
+                className="text-green-600 font-medium hover:text-green-700 flex items-center gap-1"
+              >
                 View All <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
-
             {isLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
@@ -83,48 +173,161 @@ const Home = () => {
             )}
           </div>
         </section>
-        {/* Wave bottom */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto text-gray-50">
-            <path d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="currentColor" />
-          </svg>
-        </div>
-      </section>
-      {/* M images */}
-      <section className="bg-gray-50 py-12 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4">
+        {/* M images */}
+        <section className="bg-gray-50 py-12 overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4">
+            <h2 className="relative text-5xl font-bold text-center mb-12">
+              {/* Glow background layer */}
+              <span className="absolute inset-0 flex justify-center blur-3xl opacity-40 text-green-400 animate-pulse">
+                <TextType
+                  text={["Our Machinery", "Modern Equipment", "Industrial Power"]}
+                  typingSpeed={80}
+                  deletingSpeed={40}
+                  pauseDuration={1500}
+                  showCursor={false}
+                />
+              </span>
 
-          <h2 className="text-3xl font-bold text-center text-green-700 mb-12">
-            Our Machinery
-          </h2>
+              {/* Main animated text */}
+              <span className="relative inline-block min-h-[60px] bg-gradient-to-r from-green-500 via-green-600 to-green-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(34,197,94,0.6)]">
+                <TextType
+                  text={["Our Machinery", "Modern Equipment", "Industrial Power"]}
+                  typingSpeed={80}
+                  deletingSpeed={40}
+                  pauseDuration={1500}
+                  showCursor
+                  cursorCharacter="|"
+                />
+              </span>
+            </h2>
 
-          <div ref={containerRef} className="h-[250vh] relative">
+            <div ref={containerRef} className="relative py-10">
+              <div className="flex items-center overflow-x-auto scrollbar-hide">
+                <motion.div
+                  style={{ x }}
+                  className="flex gap-6 px-6 items-start"
+                >
+                  {items.map((item) => (
+                    <motion.div
+                      key={item.id}
+                      whileHover={{ y: -10 }}
+                      className="
+        relative overflow-hidden rounded-3xl
+        h-[420px]
+        w-[320px]
+        flex-shrink-0
+        group cursor-pointer
+        shadow-2xl
+      "
+                    >
 
-            <div className="sticky top-0 h-screen flex items-center overflow-hidden">
+                      {/* IMAGE */}
+                      <img
+                        src={item.image}
+                        alt={item.label}
+                        className="
+          absolute inset-0
+          w-full h-full
+          object-cover
+          transition duration-700
+          group-hover:scale-110
+        "
+                      />
 
-              <motion.div style={{ x }} className="flex gap-5 px-4">
-                {items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="bg-white rounded-xl shadow hover:shadow-lg transition p-4 flex-shrink-0"
-                    style={{ width: ITEM_WIDTH }}
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.label}
-                      className="w-full h-48 object-cover rounded-lg"
-                    />
-                    <h3 className="text-lg font-semibold mt-4 text-center">
-                      {item.label}
-                    </h3>
-                  </div>
-                ))}
-              </motion.div>
+                      {/* OVERLAY */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
+                      {/* CONTENT */}
+                      <div className="absolute bottom-0 left-0 p-6 z-10">
+
+                        <h3 className="text-2xl font-bold text-white mb-2">
+                          {item.label}
+                        </h3>
+
+                        <p className="text-gray-300 text-sm">
+                          Premium agriculture machinery
+                        </p>
+
+                      </div>
+
+                    </motion.div>
+                  ))}
+                </motion.div>
+              </div>
             </div>
           </div>
+        </section>
+
+        {/* Circular + Bento Showcase Section */}
+        <section ref={bentoRef} className="py-24 bg-[#0b0b10] text-white overflow-hidden">
+          <div className="mb-14 flex justify-center px-4">
+
+            <SplitText
+              text="Repairing Services Available"
+              className="
+      text-4xl md:text-5xl
+      font-bold
+      text-center
+      text-green-400
+      drop-shadow-[0_0_25px_rgba(34,197,94,0.5)]
+      leading-tight
+    "
+              delay={40}
+              duration={0.8}
+              textAlign="center"
+            />
+
+          </div>
+
+
+          {/* 📦 GRID PARALLAX ANIMATION */}
+          <motion.div
+            style={{ x }}
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true }}
+            className="max-w-6xl mx-auto columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 px-6 space-y-6"
+          >
+            {galleryImages.slice(0, 8).map((img, i) => (
+              <motion.div
+                key={i}
+                variants={itemVariants}
+                whileHover={{
+                  scale: 1.05,
+                  y: -8,
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 300,
+                }}
+                className="overflow-hidden rounded-2xl border border-purple-500/20 break-inside-avoid cursor-pointer"
+              >
+                <motion.img
+                  src={img}
+                  alt={`gallery-${i}`}
+                  className="w-full object-cover"
+                  whileHover={{
+                    scale: 1.1,
+                  }}
+                  transition={{
+                    duration: 0.4,
+                  }}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+        </section>
+      </section>
+
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4">
+          <ProductShowcaseGrid products={products} />
         </div>
       </section>
+
+
+
       {/* Stats Bar */}
       <section className="bg-gray-50 pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

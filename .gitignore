@@ -1,0 +1,208 @@
+# =========================
+# OS generated files
+# =========================
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.Spotlight-V100/
+.Trashes/
+
+# =========================
+# Editor / IDE
+# =========================
+.vscode/
+.idea/
+*.iml
+*.suo
+*.user
+*.userossc
+*.sln.docstates
+*.swp
+*.swo
+*~
+.history/
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =========================
+# Environment variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Dependency directories
+# =========================
+node_modules/
+jspm_packages/
+bower_components/
+
+# =========================
+# Build / Output folders
+# =========================
+dist/
+build/
+out/
+coverage/
+.tmp/
+.temp/
+.cache/
+.next/
+.nuxt/
+.svelte-kit/
+.parcel-cache/
+
+# =========================
+# TypeScript
+# =========================
+*.tsbuildinfo
+
+# =========================
+# React / Vite / Next.js
+# =========================
+.next/
+.vercel/
+vite.svg
+
+# =========================
+# Nuxt / Vue
+# =========================
+.nuxt/
+.output/
+
+# =========================
+# SvelteKit
+# =========================
+.svelte-kit/
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+venv/
+.venv/
+env/
+ENV/
+pip-wheel-metadata/
+
+# =========================
+# Java
+# =========================
+*.class
+*.jar
+*.war
+*.ear
+.gradle/
+target/
+
+# =========================
+# Go
+# =========================
+bin/
+pkg/
+
+# =========================
+# Rust
+# =========================
+target/
+Cargo.lock
+
+# =========================
+# PHP / Composer
+# =========================
+vendor/
+composer.lock
+
+# =========================
+# Ruby
+# =========================
+.bundle/
+vendor/bundle/
+*.gem
+
+# =========================
+# Docker
+# =========================
+.docker/
+docker-compose.override.yml
+
+# =========================
+# Terraform
+# =========================
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# =========================
+# Database files
+# =========================
+*.sqlite
+*.sqlite3
+*.db
+
+# =========================
+# Archives
+# =========================
+*.7z
+*.gz
+*.zip
+*.tar
+*.tgz
+*.bz2
+*.rar
+
+# =========================
+# Binary / executable files
+# =========================
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.a
+
+# =========================
+# Testing
+# =========================
+coverage/
+.nyc_output/
+
+# =========================
+# Mac / Linux temp files
+# =========================
+*.tmp
+*.temp
+
+# =========================
+# Miscellaneous
+# =========================
+*.bak
+*.orig
+*.rej
+
+# =========================
+# Optional project-specific
+# =========================
+# uploads/
+# secrets/
+# local.settings.json

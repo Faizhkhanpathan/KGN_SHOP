@@ -1,12 +1,16 @@
 // client/src/pages/Admin/ManageUsers.jsx
 import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { useGetAllUsersQuery, useDeleteUserMutation, useUpdateProfileMutation } from '../../redux/api/usersApi';
 import { Trash2, UserCog, Check, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const ManageUsers = () => {
   const [page, setPage] = useState(1);
-  const { data, isLoading, refetch } = useGetAllUsersQuery(page);
+  const { userInfo } = useSelector(state => state.auth);
+  const { data, isLoading, refetch } = useGetAllUsersQuery(page, {
+    skip: !userInfo?.token || userInfo?.role !== 'admin',
+  });
   const [deleteUser] = useDeleteUserMutation();
   const [updateUser] = useUpdateProfileMutation(); // Reusing the profile update mutation but requires admin to change roles
 

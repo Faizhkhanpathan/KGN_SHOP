@@ -1,12 +1,16 @@
 // client/src/pages/Dashboard/OrderHistory.jsx
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { useGetMyOrdersQuery } from '../../redux/api/ordersApi';
 import { formatPrice } from '../../utils/formatPrice';
 import { Package, Clock, CheckCircle, Truck, XCircle } from 'lucide-react';
 
 const OrderHistory = () => {
-  const { data: orders, isLoading, error } = useGetMyOrdersQuery();
+  const { userInfo } = useSelector((state) => state.auth);
+  const { data: orders, isLoading, error } = useGetMyOrdersQuery(undefined, {
+    skip: !userInfo?.token,
+  });
 
   if (isLoading) return <div>Loading orders...</div>;
   if (error) return <div className="text-red-500">Error loading orders</div>;

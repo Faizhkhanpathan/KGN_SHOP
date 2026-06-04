@@ -14,6 +14,7 @@ const ADMIN_EMAIL = "pfaizkhan95@gmail.com";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
@@ -27,7 +28,7 @@ const Login = () => {
   // Already logged in? Redirect based on role
   useEffect(() => {
     if (userInfo) {
-      if (userInfo.role === 'admin') navigate('/admin');
+      if (userInfo.role === 'admin') navigate('/admin/analytics');
       else navigate('/dashboard');
     }
   }, [userInfo, navigate]);
@@ -36,20 +37,22 @@ const Login = () => {
   const onSubmit = async (data) => {
     try {
       const res = await login(data).unwrap();
-      const role = res.email === ADMIN_EMAIL ? 'admin' : res.role;
-      dispatch(setCredentials({ ...res, role }));
+      const role = res.email?.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim() ? 'admin' : res.role;
+      dispatch(setCredentials({ ...res, role, token: res.accessToken || res.token }));
       toast.success("Login successful");
 
-      role === 'admin' ? navigate('/admin') : navigate('/dashboard');
+      role === 'admin' ? navigate('/admin/analytics') : navigate('/dashboard');
     } catch (err) {
       console.error(err);
-      toast.error(err?.data?.message || 'Login failed');
+      toast.error(err?.data?.message || 'Login failed', { id: 'auth-error' });
     }
   };
 
   // Google login
   const handleGoogleLogin = async () => {
+    if (isGoogleLoading) return;
     try {
+      setIsGoogleLoading(true);
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
 
@@ -61,14 +64,19 @@ const Login = () => {
       };
 
       const res = await googleLogin(userData).unwrap();
-      const role = res.email === ADMIN_EMAIL ? 'admin' : res.role;
-      dispatch(setCredentials({ ...res, role, photo: user.photoURL }));
+      const role = res.email?.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim() ? 'admin' : res.role;
+      dispatch(setCredentials({ ...res, role, photo: user.photoURL, token: res.accessToken || res.token }));
       toast.success("Google login successful");
 
-      role === 'admin' ? navigate('/admin') : navigate('/dashboard');
+      role === 'admin' ? navigate('/admin/analytics') : navigate('/dashboard');
     } catch (error) {
       console.error(error);
-      toast.error(error.message);
+      // Only show toast if error is not 'popup-closed-by-user'
+      if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
+        toast.error(error.message, { id: 'auth-error' });
+      }
+    } finally {
+      setIsGoogleLoading(false);
     }
   };
 
@@ -106,14 +114,14 @@ const Login = () => {
             </div>
           </div>
 
-          <button type="submit" disabled={isLoading}
-            className="w-full bg-green-600 text-white py-2 rounded-lg">
+          <button type="submit" disabled={isLoading || isGoogleLoading}
+            className="w-full bg-green-600 text-white py-2 rounded-lg disabled:opacity-50">
             {isLoading ? 'Signing In...' : 'Sign In'}
           </button>
 
-          <button type="button" onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-2 border py-2 rounded-lg">
-            <FcGoogle size={20} /> Continue with Google
+          <button type="button" onClick={handleGoogleLogin} disabled={isLoading || isGoogleLoading}
+            className="w-full flex items-center justify-center gap-2 border py-2 rounded-lg hover:bg-gray-50 disabled:opacity-50">
+            <FcGoogle size={20} /> {isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google'}
           </button>
         </form>
 

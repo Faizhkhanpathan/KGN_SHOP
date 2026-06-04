@@ -1,4 +1,5 @@
 // server/middleware/authMiddleware.js
+
 import jwt from 'jsonwebtoken';
 import asyncHandler from 'express-async-handler';
 import User from '../models/User.js';
@@ -6,33 +7,85 @@ import User from '../models/User.js';
 const protect = asyncHandler(async (req, res, next) => {
   let token;
 
-  // Check auth header for Bearer token
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+  // =========================================
+  // GET TOKEN FROM AUTH HEADER
+  // =========================================
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith('Bearer')
+  ) {
     token = req.headers.authorization.split(' ')[1];
-  } else if (req.cookies.refreshToken) {
-    // Or fallback to cookie? We use access token from header usually
-    // We'll throw error if no access token
   }
 
-  if (token) {
-    try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = await User.findById(decoded.userId).select('-password');
-      
-      // Dynamically grant admin role
-      if (req.user && req.user.email === 'pfaizkhan95@gmail.com') {
-        req.user.role = 'admin';
-      }
-      
-      next();
-    } catch (error) {
-      console.error(error);
-      res.status(401);
-      throw new Error('Not authorized, token failed');
+  // =========================================
+  // NO TOKEN FOUND
+  // =========================================
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      message: 'Not authorized, no token',
+    });
+  }
+
+  try {
+    // =========================================
+    // VERIFY JWT TOKEN
+    // =========================================
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    // =========================================
+    // FIND USER FROM DATABASE
+    // =========================================
+    req.user = await User.findById(
+      decoded.id
+    ).select('-password');
+
+    // =========================================
+    // USER NOT FOUND
+    // =========================================
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'User not found',
+      });
     }
-  } else {
-    res.status(401);
-    throw new Error('Not authorized, no token');
+
+    // =========================================
+    // ADMIN EMAIL CHECK
+    // =========================================
+    const ADMIN_EMAIL =
+      'pfaizkhan95@gmail.com';
+
+    const isAdmin =
+      req.user.email
+        ?.toLowerCase()
+        .trim() ===
+      ADMIN_EMAIL.toLowerCase().trim();
+
+    // =========================================
+    // ASSIGN ADMIN ROLE
+    // =========================================
+    if (isAdmin) {
+      req.user.role = 'admin';
+    }
+
+    // =========================================
+    // CONTINUE
+    // =========================================
+    next();
+  } catch (error) {
+    console.error(
+      'AUTH MIDDLEWARE ERROR:',
+      error.message
+    );
+
+    return res.status(401).json({
+      success: false,
+      message: 'Not authorized, token failed',
+    });
   }
 });
 

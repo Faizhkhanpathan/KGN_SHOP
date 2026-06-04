@@ -10,7 +10,9 @@ const Profile = () => {
   const { userInfo } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
 
-  const { data: profile, isLoading: isProfileLoading, refetch } = useGetProfileQuery();
+  const { data: profile, isLoading: isProfileLoading, refetch } = useGetProfileQuery(undefined, {
+    skip: !userInfo?.token,
+  });
   const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
   
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
